@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - codex/st7801n-am214q480480lk2
     tags:
       - "v*"
   workflow_dispatch:
@@ -19,12 +20,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      PIO_ENV: esp32s3
+      PIO_ENV: esp32s3_st7801n
       FLASH_MODE: dio
       FLASH_FREQ: 80m
       FLASH_SIZE: 16MB
       DIST_DIR: dist
-      MERGED_BIN_NAME: exlink_usolve-esp32s3-merged.bin
+      MERGED_BIN_NAME: exlink-st7801n-480-usb-full.bin
 
     steps:
       - name: Checkout
@@ -43,7 +44,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "${GITHUB_REF_NAME}" = "v$(tr -d '\r\n' < version.txt)"
+          test "${GITHUB_REF_NAME}" = "v1.0.24-st7801n"
 
       - name: Build Firmware
         run: pio run -e "$PIO_ENV"

@@ -246,7 +246,7 @@ void bleUpdateInit(BLEServer *server) {
   esp_read_mac(mac, ESP_MAC_BT);
   char json[480];
   const esp_app_desc_t *description = esp_ota_get_app_description();
-  snprintf(json, sizeof(json), "{\"protocol\":1,\"model\":\"exlink-co5300-31pin\",\"id\":\"%02X%02X%02X%02X%02X%02X\",\"version\":\"%s\",\"build\":\"%s %s\",\"display\":[480,480],\"features\":[\"power\",\"pwm\",\"servo\",\"uart\",\"i2c\",\"spi\",\"measurement\",\"screen_asset\"],\"max_chunk\":480,\"ota\":%s}", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5], description->version, description->date, description->time, esp_ota_get_next_update_partition(nullptr) ? "true" : "false");
+  snprintf(json, sizeof(json), "{\"protocol\":1,\"model\":\"%s\",\"id\":\"%02X%02X%02X%02X%02X%02X\",\"version\":\"%s\",\"build\":\"%s %s\",\"display\":[480,480],\"features\":[\"power\",\"pwm\",\"servo\",\"uart\",\"i2c\",\"spi\",\"measurement\",\"screen_asset\"],\"max_chunk\":480,\"ota\":%s}", description->project_name, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5], description->version, description->date, description->time, esp_ota_get_next_update_partition(nullptr) ? "true" : "false");
   info->setValue(json);
   auto telemetry = service->createCharacteristic(Telemetry, BLECharacteristic::PROPERTY_READ);
   telemetry->setAccessPermissions(ESP_GATT_PERM_READ_ENCRYPTED);

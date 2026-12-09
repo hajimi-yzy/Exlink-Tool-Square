@@ -41,7 +41,8 @@ UpdateResult EspOtaSink::finish(const uint8_t expected[32]) {
   if (esp_partition_read(partition_, 0, &header, sizeof(header)) != ESP_OK ||
       header.magic != ESP_IMAGE_HEADER_MAGIC || header.chip_id != ESP_CHIP_ID_ESP32S3 ||
       esp_ota_get_partition_description(partition_, &description) != ESP_OK ||
-      strncmp(description.project_name, "exlink-co5300-31pin", sizeof(description.project_name)) != 0)
+      strncmp(description.project_name, esp_ota_get_app_description()->project_name,
+              sizeof(description.project_name)) != 0)
     return UpdateResult::InvalidManifest;
   // end() validates the ESP image and frees the handle even on error.
   esp_err_t result = esp_ota_end(handle_);

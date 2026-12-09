@@ -7,6 +7,9 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <Arduino_GFX_Library.h>
+#if defined(EXLINK_PANEL_ST7801N)
+#include "st7801n_panel.h"
+#endif
 #include "display_geometry.h"
 #include <lvgl.h>
 #include <Wire.h>
@@ -177,8 +180,14 @@ static app_log_level_t log_config_level = APP_LOG_LEVEL_INFO;
 static bool ble_usb_passthrough_enabled = false;
 static Arduino_DataBus *co5300_bus = new Arduino_ESP32QSPI(
     LCD_CS, LCD_SCLK, LCD_SDIO0, LCD_SDIO1, LCD_SDIO2, LCD_SDIO3);
+#if defined(EXLINK_PANEL_ST7801N)
+static Arduino_GFX *tft = new Arduino_ST7801N(co5300_bus);
+static constexpr const char *panel_name = "ST7801N AM214Q480480LK2";
+#else
 static Arduino_GFX *tft = new Arduino_CO5300(
     co5300_bus, GFX_NOT_DEFINED, 0, false, LCD_WIDTH, LCD_HEIGHT);
+static constexpr const char *panel_name = "CO5300";
+#endif
 static bool co5300_ready = false;
 static uint8_t display_brightness_percent = 100;
 static CST9220 cst9220(Wire, I2C_SDA, I2C_SCL, RST_N_PIN, INT_N_PIN);
@@ -4306,6 +4315,7 @@ void setup()
   APP_LOGI("boot", "firmware=%s touch=%s\r\n",
            esp_ota_get_app_description()->version,
            touch_input_enabled ? "enabled" : "disabled (OTA test)");
+  APP_LOGI("lcd", "panel=%s\r\n", panel_name);
   APP_LOGI("i2c", "driver=%s\r\n", exlink_i2c_timeout_backport());
 #if EXLINK_POWER_DIAGNOSTICS
   APP_LOGI("power.diag", "manual test; USB INFO logs; auto-sleep paused; no automatic voltage sweep\r\n");
@@ -4328,7 +4338,7 @@ void setup()
   co5300_power_sequence();
   if (!tft->begin(40000000))
   {
-    APP_LOGE("lcd", "CO5300 QSPI initialization failed\r\n");
+    APP_LOGE("lcd", "%s QSPI initialization failed\r\n", panel_name);
     delay(250);
     ESP.restart();
   }
